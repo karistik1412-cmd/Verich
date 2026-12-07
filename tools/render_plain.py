@@ -39,7 +39,7 @@ def _fmt_num(v):
 
 
 def _eval_formula(ws, formula, cache):
-    expr = formula[1:].strip()
+    expr = formula[1:].strip().replace("$", "")
 
     def rng(m):
         c1, r1, c2, r2 = m.group(1), int(m.group(2)), m.group(3), int(m.group(4))
@@ -65,9 +65,15 @@ def _eval_formula(ws, formula, cache):
 
     expr = _CELL.sub(cell, expr)
     expr = expr.replace("MAX", "max").replace("MIN", "min").replace("ABS", "abs")
+    expr = expr.replace("AVERAGE", "avg")
+
+    def avg(*a):
+        xs = a[0] if len(a) == 1 and isinstance(a[0], (list, tuple)) else a
+        return sum(xs) / len(xs)
+
     try:
         return ast.literal_eval(expr) if re.fullmatch(r"[-0-9.]+", expr) else eval(
-            expr, {"__builtins__": {}}, {"max": max, "min": min, "abs": abs}
+            expr, {"__builtins__": {}}, {"max": max, "min": min, "abs": abs, "avg": avg}
         )
     except Exception:
         return formula
@@ -174,6 +180,15 @@ def main():
         (x2, "2.4г", "xl2_d3.png", 24, 29, 1, 5),
         (x2, "Сводка", "xl2_sum.png", 1, 7, 1, 7),
     ]
+    x4 = os.path.join(ROOT, "Эконометрика Верич УСР 4.xlsx")
+    if os.path.exists(x4):
+        jobs += [
+            (x4, "Задание", "xl4_task.png", 1, 8, 1, 1),
+            (x4, "4.6", "xl4_61.png", 1, 10, 1, 4),
+            (x4, "4.6", "xl4_62.png", 12, 27, 1, 5),
+            (x4, "4.10", "xl4_101.png", 1, 15, 1, 3),
+            (x4, "4.10", "xl4_102.png", 17, 30, 1, 6),
+        ]
     for path, sheet, out, r1, r2, c1, c2 in jobs:
         render_range(path, sheet, out, r1, r2, c1, c2)
 
